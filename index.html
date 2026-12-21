@@ -61,6 +61,63 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ПРОФИЛЯ (КАК В TELEGRAM) -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold">Редактировать профиль</h2>
+        <button onclick="closeModal('profile-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="flex flex-col items-center mb-5">
+        <div class="relative group mb-3">
+          <div id="edit-avatar-preview" class="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-3xl overflow-hidden select-none">?</div>
+          <label for="avatar-file-input" class="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition text-[11px] font-medium text-white">
+            <span>📷</span>
+            <span>Изменить</span>
+          </label>
+          <input id="avatar-file-input" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+          <label for="avatar-file-input" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium cursor-pointer transition">
+            Загрузить фото
+          </label>
+          <button type="button" onclick="clearProfileAvatar()" class="px-3 py-1.5 rounded-xl bg-slate-800/70 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-xs text-slate-300 hover:text-red-300 transition">
+            Убрать фото
+          </button>
+        </div>
+
+        <div class="flex gap-1.5 mt-3">
+          <button type="button" onclick="pickEmojiAvatar('😎')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">😎</button>
+          <button type="button" onclick="pickEmojiAvatar('🦊')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">🦊</button>
+          <button type="button" onclick="pickEmojiAvatar('👾')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">👾</button>
+          <button type="button" onclick="pickEmojiAvatar('⚡')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">⚡</button>
+          <button type="button" onclick="pickEmojiAvatar('👑')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">👑</button>
+          <button type="button" onclick="pickEmojiAvatar('🐉')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">🐉</button>
+        </div>
+      </div>
+
+      <form id="profile-form" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Имя</label>
+          <input id="edit-name-input" type="text" required maxlength="40" placeholder="Ваше имя" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Юзернейм</label>
+          <div id="edit-username-readonly" class="w-full bg-slate-800/50 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-400">@username</div>
+        </div>
+
+        <p id="profile-msg" class="text-xs text-center hidden"></p>
+
+        <button type="submit" id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 font-medium text-sm transition">
+          Сохранить изменения
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- МОДАЛЬНОЕ ОКНО: VIP XEON -->
   <div id="vip-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl shadow-amber-500/10">
@@ -220,8 +277,8 @@
           🛡️ Админ-панель (@Dedule_2)
         </button>
 
-        <div class="flex items-center gap-3 pt-1">
-          <div id="my-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0">?</div>
+        <button type="button" onclick="openProfileModal()" class="w-full flex items-center gap-3 pt-1 p-1.5 rounded-xl hover:bg-slate-800/70 transition text-left group">
+          <div id="my-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">?</div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5">
               <span id="my-name" class="text-sm font-medium truncate">Загрузка...</span>
@@ -229,7 +286,8 @@
             </div>
             <div id="my-username" class="text-xs text-blue-400 truncate">@...</div>
           </div>
-        </div>
+          <span class="text-xs text-slate-400 group-hover:text-white transition">✏️</span>
+        </button>
       </div>
     </aside>
 
@@ -241,7 +299,7 @@
       <div id="chat-area" class="hidden flex-1 flex flex-col h-full">
         <header class="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 backdrop-blur">
           <div class="flex items-center gap-3">
-            <div id="peer-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm">?</div>
+            <div id="peer-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm overflow-hidden">?</div>
             <div>
               <div class="flex items-center gap-1.5">
                 <span id="peer-name" class="font-semibold text-sm">Пользователь</span>
@@ -336,6 +394,9 @@
     let allUsersWithMe = [];
     let unsubscribeMessages = null;
 
+    let draftAvatarUrl = '';
+    let draftAvatarEmoji = '';
+
     function normalizeUsername(raw) {
       return raw.trim().toLowerCase().replace(/^@+/, '');
     }
@@ -343,6 +404,117 @@
       return `${username}@zeondiskon.local`;
     }
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    function renderAvatarContent(el, user, fallbackText = '?') {
+      const name = user?.name || fallbackText;
+      if (user?.avatarUrl) {
+        el.innerHTML = `<img src="${user.avatarUrl}" alt="${name}" class="w-full h-full object-cover" />`;
+      } else if (user?.avatarEmoji) {
+        el.textContent = user.avatarEmoji;
+      } else {
+        el.textContent = (name[0] || '?').toUpperCase();
+      }
+    }
+
+    function updateEditAvatarPreview() {
+      const preview = document.getElementById('edit-avatar-preview');
+      const nameVal = document.getElementById('edit-name-input').value.trim() || myProfile?.name || '?';
+      renderAvatarContent(preview, {
+        name: nameVal,
+        avatarUrl: draftAvatarUrl,
+        avatarEmoji: draftAvatarEmoji
+      });
+    }
+
+    window.openProfileModal = () => {
+      if (!myProfile) return;
+      draftAvatarUrl = myProfile.avatarUrl || '';
+      draftAvatarEmoji = myProfile.avatarEmoji || '';
+      document.getElementById('edit-name-input').value = myProfile.name || '';
+      document.getElementById('edit-username-readonly').textContent = `@${myProfile.username}`;
+      document.getElementById('profile-msg').classList.add('hidden');
+      updateEditAvatarPreview();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    };
+
+    window.pickEmojiAvatar = (emoji) => {
+      draftAvatarUrl = '';
+      draftAvatarEmoji = emoji;
+      updateEditAvatarPreview();
+    };
+
+    window.clearProfileAvatar = () => {
+      draftAvatarUrl = '';
+      draftAvatarEmoji = '';
+      updateEditAvatarPreview();
+    };
+
+    document.getElementById('edit-name-input').addEventListener('input', updateEditAvatarPreview);
+
+    document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const msgEl = document.getElementById('profile-msg');
+      msgEl.classList.add('hidden');
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+          let quality = 0.82;
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          while (dataUrl.length > 700000 && quality > 0.35) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+
+          draftAvatarEmoji = '';
+          draftAvatarUrl = dataUrl;
+          updateEditAvatarPreview();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById('edit-name-input').value.trim();
+      const msgEl = document.getElementById('profile-msg');
+      const btn = document.getElementById('save-profile-btn');
+      if (!name) return;
+
+      btn.disabled = true;
+      msgEl.classList.add('hidden');
+      try {
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          name,
+          avatarUrl: draftAvatarUrl,
+          avatarEmoji: draftAvatarEmoji
+        });
+        msgEl.textContent = '✅ Профиль обновлён';
+        msgEl.className = 'text-xs text-center text-emerald-400';
+        setTimeout(() => closeModal('profile-modal'), 500);
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center text-red-400';
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     const usernameInput = document.getElementById('auth-username');
     const usernameHint = document.getElementById('username-hint');
@@ -427,6 +599,8 @@
               uid: cred.user.uid,
               name,
               username,
+              avatarUrl: '',
+              avatarEmoji: '',
               xeon: 0,
               vipXeon: false,
               gifts: [],
@@ -473,8 +647,8 @@
             document.getElementById('my-xeon').textContent = u.xeon ?? 0;
             document.getElementById('modal-xeon-balance').textContent = u.xeon ?? 0;
             const myAv = document.getElementById('my-avatar');
-            myAv.textContent = u.name[0].toUpperCase();
-            myAv.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0 ${
+            renderAvatarContent(myAv, u);
+            myAv.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ${
               u.vipXeon ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30' : ''
             }`;
             document.getElementById('my-vip-badge').classList.toggle('hidden', !u.vipXeon);
@@ -505,8 +679,8 @@
       document.getElementById('peer-name').textContent = u.name;
       document.getElementById('peer-username').textContent = `@${u.username}`;
       const av = document.getElementById('peer-avatar');
-      av.textContent = u.name[0].toUpperCase();
-      av.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm ${
+      renderAvatarContent(av, u);
+      av.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm overflow-hidden ${
         u.vipXeon ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30' : ''
       }`;
       document.getElementById('peer-vip-badge').classList.toggle('hidden', !u.vipXeon);
@@ -531,11 +705,15 @@
         btn.className = `w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
           active ? 'bg-slate-800 border border-purple-500/40' : 'hover:bg-slate-800/60'
         }`;
+        const avatarInner = u.avatarUrl
+          ? `<img src="${u.avatarUrl}" alt="${u.name}" class="w-full h-full object-cover" />`
+          : (u.avatarEmoji || (u.name || '?')[0].toUpperCase());
+
         btn.innerHTML = `
-          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm shrink-0 ${
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ${
             u.vipXeon ? 'ring-2 ring-amber-400' : ''
           }">
-            ${u.name[0].toUpperCase()}
+            ${avatarInner}
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
