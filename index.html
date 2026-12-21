@@ -5,73 +5,124 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zeondiskon</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            neon: { blue: '#3b82f6', purple: '#8b5cf6', gold: '#f59e0b' }
-          }
-        }
-      }
+  <style>
+    :root {
+      --tg-bg: #0e1621;
+      --tg-side: #17212b;
+      --tg-side-hover: #202b36;
+      --tg-active: #2b5278;
+      --tg-in: #182533;
+      --tg-out: #2b5278;
+      --tg-border: #101921;
+      --tg-text: #f5f5f5;
+      --tg-muted: #7f91a4;
+      --tg-accent: #5288c1;
     }
-  </script>
+    body { background: var(--tg-bg); color: var(--tg-text); }
+    .tg-scroll::-webkit-scrollbar { width: 5px; }
+    .tg-scroll::-webkit-scrollbar-thumb { background: rgba(127, 145, 164, 0.25); border-radius: 999px; }
+    .tg-scroll::-webkit-scrollbar-track { background: transparent; }
+    .tg-chat-bg {
+      background-color: #0e1621;
+      background-image:
+        radial-gradient(rgba(82, 136, 193, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(82, 136, 193, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col font-sans">
+<body class="h-screen overflow-hidden flex flex-col font-sans select-none sm:select-auto">
 
   <!-- ЭКРАН АВТОРИЗАЦИИ -->
-  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
-      <div class="flex items-center justify-center gap-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center font-bold text-xl shadow-lg shadow-purple-500/20">Z</div>
-        <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Zeondiskon</h1>
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-[#0e1621] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#17212b] border border-[#242f3d] rounded-2xl p-7 shadow-2xl">
+      <div class="flex flex-col items-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-3xl mb-3 shadow-lg">Z</div>
+        <h1 class="text-xl font-bold text-white">Zeondiskon</h1>
+        <p class="text-xs text-[#7f91a4] mt-1">Вход по @username</p>
       </div>
 
-      <div class="flex bg-slate-800/80 p-1 rounded-xl mb-6">
-        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">Вход</button>
-        <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition">Регистрация</button>
+      <div class="flex bg-[#0e1621] p-1 rounded-xl mb-5">
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-medium bg-[#2b5278] text-white transition">Вход</button>
+        <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-medium text-[#7f91a4] hover:text-white transition">Регистрация</button>
       </div>
 
-      <form id="auth-form" class="space-y-4">
+      <form id="auth-form" class="space-y-3.5">
         <div id="name-field" class="hidden">
-          <label class="block text-xs text-slate-400 mb-1">Имя</label>
-          <input id="auth-name" type="text" placeholder="Например: Дима" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+          <label class="block text-xs text-[#7f91a4] mb-1">Имя</label>
+          <input id="auth-name" type="text" placeholder="Например: Дима" class="w-full bg-[#242f3d] border border-transparent focus:border-[#5288c1] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Юзернейм</label>
+          <label class="block text-xs text-[#7f91a4] mb-1">Юзернейм</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
-            <input id="auth-username" type="text" required placeholder="dedule_2" autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7f91a4] text-sm">@</span>
+            <input id="auth-username" type="text" required placeholder="dedule_2" autocomplete="username" class="w-full bg-[#242f3d] border border-transparent focus:border-[#5288c1] rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none" />
           </div>
-          <p id="username-hint" class="text-[11px] text-slate-500 mt-1">Латиница, цифры и _, от 4 до 20 символов</p>
+          <p id="username-hint" class="text-[11px] text-[#7f91a4] mt-1">Латиница, цифры и _, от 4 до 20 символов</p>
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Пароль</label>
-          <input id="auth-password" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+          <label class="block text-xs text-[#7f91a4] mb-1">Пароль</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-[#242f3d] border border-transparent focus:border-[#5288c1] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
         </div>
 
         <p id="auth-error" class="text-red-400 text-xs hidden"></p>
-        <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 font-medium text-sm transition shadow-lg shadow-blue-500/20">
+        <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-xl bg-[#5288c1] hover:bg-[#5e97d3] font-medium text-sm text-white transition">
           Войти
         </button>
       </form>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ПРОФИЛЯ (КАК В TELEGRAM) -->
+  <!-- МОДАЛЬНОЕ ОКНО: СОЗДАТЬ ГРУППУ -->
+  <div id="group-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#17212b] border border-[#242f3d] rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold">Новая группа</h2>
+        <button onclick="closeModal('group-modal')" class="text-[#7f91a4] hover:text-white text-lg">✕</button>
+      </div>
+
+      <form id="group-form" class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div id="group-avatar-preview" class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center text-2xl shrink-0">💬</div>
+          <input id="group-name-input" type="text" required maxlength="40" placeholder="Название группы" class="flex-1 bg-[#242f3d] border border-transparent focus:border-[#5288c1] rounded-xl px-4 py-2.5 text-sm focus:outline-none" />
+        </div>
+
+        <div class="flex gap-1.5 flex-wrap">
+          <button type="button" onclick="pickGroupEmoji('💬')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">💬</button>
+          <button type="button" onclick="pickGroupEmoji('🔥')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">🔥</button>
+          <button type="button" onclick="pickGroupEmoji('🎮')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">🎮</button>
+          <button type="button" onclick="pickGroupEmoji('⚡')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">⚡</button>
+          <button type="button" onclick="pickGroupEmoji('👑')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">👑</button>
+          <button type="button" onclick="pickGroupEmoji('🚀')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">🚀</button>
+        </div>
+
+        <div>
+          <div class="text-xs text-[#7f91a4] mb-2">Выберите участников</div>
+          <div id="group-members-list" class="max-h-48 overflow-y-auto tg-scroll space-y-1 pr-1"></div>
+        </div>
+
+        <p id="group-msg" class="text-xs text-center hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#5288c1] hover:bg-[#5e97d3] font-medium text-sm transition">
+          Создать группу
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ПРОФИЛЯ -->
   <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
+    <div class="w-full max-w-md bg-[#17212b] border border-[#242f3d] rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-5">
-        <h2 class="text-lg font-bold">Редактировать профиль</h2>
-        <button onclick="closeModal('profile-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <h2 class="text-base font-bold">Редактировать профиль</h2>
+        <button onclick="closeModal('profile-modal')" class="text-[#7f91a4] hover:text-white text-lg">✕</button>
       </div>
 
       <div class="flex flex-col items-center mb-5">
         <div class="relative group mb-3">
-          <div id="edit-avatar-preview" class="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-3xl overflow-hidden select-none">?</div>
+          <div id="edit-avatar-preview" class="w-24 h-24 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-3xl overflow-hidden select-none">?</div>
           <label for="avatar-file-input" class="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition text-[11px] font-medium text-white">
             <span>📷</span>
             <span>Изменить</span>
@@ -80,38 +131,33 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap justify-center">
-          <label for="avatar-file-input" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium cursor-pointer transition">
-            Загрузить фото
-          </label>
-          <button type="button" onclick="clearProfileAvatar()" class="px-3 py-1.5 rounded-xl bg-slate-800/70 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-xs text-slate-300 hover:text-red-300 transition">
-            Убрать фото
-          </button>
+          <label for="avatar-file-input" class="px-3 py-1.5 rounded-xl bg-[#242f3d] hover:bg-[#2b5278] text-xs font-medium cursor-pointer transition">Загрузить фото</label>
+          <button type="button" onclick="clearProfileAvatar()" class="px-3 py-1.5 rounded-xl bg-[#242f3d] hover:bg-red-500/20 text-xs text-[#7f91a4] hover:text-red-300 transition">Убрать фото</button>
         </div>
 
         <div class="flex gap-1.5 mt-3">
-          <button type="button" onclick="pickEmojiAvatar('😎')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">😎</button>
-          <button type="button" onclick="pickEmojiAvatar('🦊')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">🦊</button>
-          <button type="button" onclick="pickEmojiAvatar('👾')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">👾</button>
-          <button type="button" onclick="pickEmojiAvatar('⚡')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">⚡</button>
-          <button type="button" onclick="pickEmojiAvatar('👑')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">👑</button>
-          <button type="button" onclick="pickEmojiAvatar('🐉')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base">🐉</button>
+          <button type="button" onclick="pickEmojiAvatar('😎')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">😎</button>
+          <button type="button" onclick="pickEmojiAvatar('🦊')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">🦊</button>
+          <button type="button" onclick="pickEmojiAvatar('👾')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">👾</button>
+          <button type="button" onclick="pickEmojiAvatar('⚡')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">⚡</button>
+          <button type="button" onclick="pickEmojiAvatar('👑')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">👑</button>
+          <button type="button" onclick="pickEmojiAvatar('🐉')" class="w-8 h-8 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-base">🐉</button>
         </div>
       </div>
 
       <form id="profile-form" class="space-y-4">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Имя</label>
-          <input id="edit-name-input" type="text" required maxlength="40" placeholder="Ваше имя" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+          <label class="block text-xs text-[#7f91a4] mb-1">Имя</label>
+          <input id="edit-name-input" type="text" required maxlength="40" placeholder="Ваше имя" class="w-full bg-[#242f3d] border border-transparent focus:border-[#5288c1] rounded-xl px-4 py-2.5 text-sm focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Юзернейм</label>
-          <div id="edit-username-readonly" class="w-full bg-slate-800/50 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-400">@username</div>
+          <label class="block text-xs text-[#7f91a4] mb-1">Юзернейм</label>
+          <div id="edit-username-readonly" class="w-full bg-[#0e1621] rounded-xl px-4 py-2.5 text-sm text-[#7f91a4]">@username</div>
         </div>
 
         <p id="profile-msg" class="text-xs text-center hidden"></p>
-
-        <button type="submit" id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 font-medium text-sm transition">
+        <button type="submit" id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-[#5288c1] hover:bg-[#5e97d3] font-medium text-sm transition">
           Сохранить изменения
         </button>
       </form>
@@ -120,17 +166,17 @@
 
   <!-- МОДАЛЬНОЕ ОКНО: VIP XEON -->
   <div id="vip-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl shadow-amber-500/10">
+    <div class="w-full max-w-sm bg-[#17212b] border border-amber-500/40 rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <span class="text-2xl">👑</span>
-          <h2 class="text-lg font-bold bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent">VIP Xeon</h2>
+          <h2 class="text-lg font-bold text-amber-400">VIP Xeon</h2>
         </div>
-        <button onclick="closeModal('vip-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeModal('vip-modal')" class="text-[#7f91a4] hover:text-white text-lg">✕</button>
       </div>
 
-      <div class="bg-slate-800/80 rounded-xl p-4 mb-4 flex items-center justify-between">
-        <span class="text-xs text-slate-400">Ваш баланс</span>
+      <div class="bg-[#0e1621] rounded-xl p-4 mb-4 flex items-center justify-between">
+        <span class="text-xs text-[#7f91a4]">Ваш баланс</span>
         <span class="text-lg font-bold text-amber-400 flex items-center gap-1">⚡ <span id="modal-xeon-balance">0</span> Xeon</span>
       </div>
 
@@ -141,8 +187,7 @@
       </ul>
 
       <p id="vip-status-msg" class="text-xs text-center mb-3 hidden"></p>
-
-      <button id="buy-vip-btn" onclick="buyVipXeon()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-sm hover:opacity-90 transition">
+      <button id="buy-vip-btn" onclick="buyVipXeon()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
         Купить VIP Xeon за 500 ⚡
       </button>
     </div>
@@ -150,27 +195,27 @@
 
   <!-- МОДАЛЬНОЕ ОКНО: ПОДАРКИ И XEON -->
   <div id="gift-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
+    <div class="w-full max-w-md bg-[#17212b] border border-[#242f3d] rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-sm flex items-center gap-1.5">🎁 Подарки и Xeon для <span id="gift-peer-name" class="text-blue-400">@user</span></h3>
-        <button onclick="closeModal('gift-modal')" class="text-slate-400 hover:text-white">✕</button>
+        <h3 class="font-bold text-sm flex items-center gap-1.5">🎁 Подарки и Xeon для <span id="gift-peer-name" class="text-[#5288c1]">@user</span></h3>
+        <button onclick="closeModal('gift-modal')" class="text-[#7f91a4] hover:text-white">✕</button>
       </div>
 
-      <div class="flex bg-slate-800/80 p-1 rounded-xl mb-4">
-        <button id="gtab-gifts" onclick="switchGiftTab('gifts')" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">🎁 Подарки</button>
-        <button id="gtab-xeon" onclick="switchGiftTab('xeon')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">⚡ Перевод Xeon</button>
+      <div class="flex bg-[#0e1621] p-1 rounded-xl mb-4">
+        <button id="gtab-gifts" onclick="switchGiftTab('gifts')" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-[#2b5278] text-white transition">🎁 Подарки</button>
+        <button id="gtab-xeon" onclick="switchGiftTab('xeon')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition">⚡ Перевод Xeon</button>
       </div>
 
       <div id="gift-tab-gifts" class="grid grid-cols-3 gap-2.5 mb-3"></div>
 
       <div id="gift-tab-xeon" class="hidden">
         <div class="grid grid-cols-3 gap-2 mb-3">
-          <button onclick="setGiftAmount(10)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-amber-400">10 ⚡</button>
-          <button onclick="setGiftAmount(50)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-amber-400">50 ⚡</button>
-          <button onclick="setGiftAmount(100)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-amber-400">100 ⚡</button>
+          <button onclick="setGiftAmount(10)" class="py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-xs font-medium text-amber-400">10 ⚡</button>
+          <button onclick="setGiftAmount(50)" class="py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-xs font-medium text-amber-400">50 ⚡</button>
+          <button onclick="setGiftAmount(100)" class="py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-xs font-medium text-amber-400">100 ⚡</button>
         </div>
-        <input id="gift-amount" type="number" min="1" value="10" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mb-3 focus:outline-none focus:border-amber-500" />
-        <button onclick="sendXeonGift()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-sm hover:opacity-90 transition">
+        <input id="gift-amount" type="number" min="1" value="10" class="w-full bg-[#242f3d] rounded-xl px-3 py-2 text-sm mb-3 focus:outline-none" />
+        <button onclick="sendXeonGift()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
           Отправить Xeon
         </button>
       </div>
@@ -181,54 +226,54 @@
 
   <!-- МОДАЛЬНОЕ ОКНО: МАГАЗИН NFT -->
   <div id="nft-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-slate-900 border border-purple-500/40 rounded-2xl p-6 shadow-2xl max-h-[85vh] flex flex-col">
+    <div class="w-full max-w-lg bg-[#17212b] border border-[#242f3d] rounded-2xl p-6 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-lg font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">🖼️ NFT Zeon Market</h2>
-          <p class="text-[11px] text-slate-400">Уникальные коллекционные предметы с номером</p>
+          <h2 class="text-base font-bold text-white">🖼️ NFT Zeon Market</h2>
+          <p class="text-[11px] text-[#7f91a4]">Уникальные коллекционные предметы с номером</p>
         </div>
-        <button onclick="closeModal('nft-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeModal('nft-modal')" class="text-[#7f91a4] hover:text-white text-lg">✕</button>
       </div>
 
-      <div class="flex bg-slate-800/80 p-1 rounded-xl mb-4">
-        <button id="ntab-shop" onclick="switchNftTab('shop')" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-purple-600 to-pink-600 text-white transition">Магазин NFT</button>
-        <button id="ntab-my" onclick="switchNftTab('my')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Мои NFT и подарки</button>
+      <div class="flex bg-[#0e1621] p-1 rounded-xl mb-4">
+        <button id="ntab-shop" onclick="switchNftTab('shop')" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-[#2b5278] text-white transition">Магазин NFT</button>
+        <button id="ntab-my" onclick="switchNftTab('my')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition">Мои NFT и подарки</button>
       </div>
 
-      <div id="nft-shop-grid" class="grid grid-cols-2 gap-3 overflow-y-auto pr-1"></div>
-      <div id="nft-my-grid" class="hidden space-y-4 overflow-y-auto pr-1"></div>
+      <div id="nft-shop-grid" class="grid grid-cols-2 gap-3 overflow-y-auto tg-scroll pr-1"></div>
+      <div id="nft-my-grid" class="hidden space-y-4 overflow-y-auto tg-scroll pr-1"></div>
       <p id="nft-msg" class="text-xs text-center mt-3 hidden"></p>
     </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ (@Dedule_2) -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 shadow-2xl">
+    <div class="w-full max-w-md bg-[#17212b] border border-emerald-500/40 rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">🛡️ Админ-панель <span class="text-xs text-slate-400 font-normal">@Dedule_2</span></h2>
-        <button onclick="closeModal('admin-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <h2 class="text-base font-bold text-emerald-400 flex items-center gap-2">🛡️ Админ-панель <span class="text-xs text-[#7f91a4] font-normal">@Dedule_2</span></h2>
+        <button onclick="closeModal('admin-modal')" class="text-[#7f91a4] hover:text-white text-lg">✕</button>
       </div>
 
       <div class="space-y-4">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Выберите пользователя</label>
-          <select id="admin-user-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500"></select>
+          <label class="block text-xs text-[#7f91a4] mb-1">Выберите пользователя</label>
+          <select id="admin-user-select" class="w-full bg-[#242f3d] rounded-xl px-3 py-2.5 text-sm focus:outline-none"></select>
         </div>
 
-        <div class="bg-slate-800/70 rounded-xl p-3 space-y-2.5">
+        <div class="bg-[#0e1621] rounded-xl p-3 space-y-2.5">
           <div class="text-xs font-semibold text-amber-400">⚡ Управление балансом Xeon</div>
-          <input id="admin-xeon-amount" type="number" value="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500" />
+          <input id="admin-xeon-amount" type="number" value="500" class="w-full bg-[#242f3d] rounded-lg px-3 py-2 text-sm focus:outline-none" />
           <div class="grid grid-cols-2 gap-2">
             <button onclick="adminGiveXeon(1)" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+ Выдать</button>
             <button onclick="adminGiveXeon(-1)" class="py-2 rounded-lg bg-red-600/80 hover:bg-red-500 text-xs font-bold transition">- Списать</button>
           </div>
         </div>
 
-        <div class="bg-slate-800/70 rounded-xl p-3 space-y-2.5">
+        <div class="bg-[#0e1621] rounded-xl p-3 space-y-2.5">
           <div class="text-xs font-semibold text-amber-300">👑 Подписка VIP Xeon</div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="adminSetVip(true)" class="py-2 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 text-xs font-bold transition">Выдать VIP</button>
-            <button onclick="adminSetVip(false)" class="py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold transition">Забрать VIP</button>
+            <button onclick="adminSetVip(false)" class="py-2 rounded-lg bg-[#242f3d] hover:bg-slate-600 text-xs font-bold transition">Забрать VIP</button>
           </div>
         </div>
 
@@ -237,89 +282,100 @@
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС (СТИЛЬ TELEGRAM) -->
   <div id="app-screen" class="hidden h-full flex">
-    <aside class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center font-bold">Z</div>
-          <span class="font-bold text-lg bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Zeondiskon</span>
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <aside class="w-80 bg-[#17212b] border-r border-[#101921] flex flex-col shrink-0">
+      <!-- Шапка + Поиск -->
+      <div class="p-3 space-y-2.5 border-b border-[#101921]">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-sm shrink-0">Z</div>
+            <span class="font-bold text-base truncate">Zeondiskon</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openGroupModal()" title="Создать группу" class="px-2.5 py-1 rounded-lg bg-[#2b5278] hover:bg-[#3a6b9b] text-xs font-medium text-white transition">
+              + Группа
+            </button>
+            <button onclick="logout()" title="Выйти" class="text-xs text-[#7f91a4] hover:text-red-400 px-2 py-1 rounded-lg hover:bg-[#242f3d] transition">Выйти</button>
+          </div>
         </div>
-        <button onclick="logout()" title="Выйти" class="text-xs text-slate-400 hover:text-red-400 px-2 py-1 rounded-lg hover:bg-slate-800 transition">Выйти</button>
+
+        <input id="search-users" type="text" placeholder="Поиск чатов, @username или групп" class="w-full bg-[#242f3d] rounded-full px-4 py-1.5 text-sm text-white placeholder-[#7f91a4] focus:outline-none focus:ring-1 focus:ring-[#5288c1]" />
+
+        <!-- Вкладки как в Telegram -->
+        <div class="flex gap-1 text-xs font-medium">
+          <button id="ftab-all" onclick="setChatFilter('all')" class="flex-1 py-1.5 rounded-lg bg-[#2b5278] text-white transition">Все</button>
+          <button id="ftab-dm" onclick="setChatFilter('dm')" class="flex-1 py-1.5 rounded-lg text-[#7f91a4] hover:bg-[#202b36] hover:text-white transition">Личные</button>
+          <button id="ftab-group" onclick="setChatFilter('group')" class="flex-1 py-1.5 rounded-lg text-[#7f91a4] hover:bg-[#202b36] hover:text-white transition">Группы</button>
+        </div>
       </div>
 
-      <div class="p-3">
-        <div class="relative">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
-          <input id="search-users" type="text" placeholder="Поиск по @username или имени" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-7 pr-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
-        </div>
-      </div>
+      <!-- Список чатов -->
+      <div id="chats-list" class="flex-1 overflow-y-auto tg-scroll p-1.5 space-y-0.5"></div>
 
-      <div class="px-4 py-1 text-xs font-semibold text-slate-500 uppercase tracking-wider">Пользователи</div>
-      <div id="users-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
-
-      <div class="p-3 border-t border-slate-800 bg-slate-900/90 space-y-2">
-        <div class="flex items-center justify-between bg-slate-800/70 rounded-xl px-3 py-2">
+      <!-- Нижняя панель: Xeon + Профиль -->
+      <div class="p-2.5 border-t border-[#101921] bg-[#17212b] space-y-2">
+        <div class="flex items-center justify-between bg-[#0e1621] rounded-xl px-3 py-1.5">
           <div class="text-xs font-semibold text-amber-400 flex items-center gap-1">
             ⚡ <span id="my-xeon">0</span> Xeon
           </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="openNftModal()" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-purple-600/30 border border-purple-500/40 text-purple-300 hover:bg-purple-600/50 transition">
-              NFT
-            </button>
-            <button onclick="openVipModal()" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 hover:opacity-90 transition">
-              VIP
-            </button>
+          <div class="flex items-center gap-1">
+            <button onclick="openNftModal()" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-purple-300 transition">NFT</button>
+            <button onclick="openVipModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition">VIP</button>
           </div>
         </div>
 
-        <button id="admin-panel-btn" onclick="openAdminModal()" class="hidden w-full py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition">
+        <button id="admin-panel-btn" onclick="openAdminModal()" class="hidden w-full py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/25 transition">
           🛡️ Админ-панель (@Dedule_2)
         </button>
 
-        <button type="button" onclick="openProfileModal()" class="w-full flex items-center gap-3 pt-1 p-1.5 rounded-xl hover:bg-slate-800/70 transition text-left group">
-          <div id="my-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">?</div>
+        <button type="button" onclick="openProfileModal()" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#202b36] transition text-left group">
+          <div id="my-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">?</div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5">
               <span id="my-name" class="text-sm font-medium truncate">Загрузка...</span>
-              <span id="my-vip-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40">VIP</span>
+              <span id="my-vip-badge" class="hidden text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">VIP</span>
             </div>
-            <div id="my-username" class="text-xs text-blue-400 truncate">@...</div>
+            <div id="my-username" class="text-xs text-[#7f91a4] truncate">@...</div>
           </div>
-          <span class="text-xs text-slate-400 group-hover:text-white transition">✏️</span>
+          <span class="text-xs text-[#7f91a4] group-hover:text-white transition">✏️</span>
         </button>
       </div>
     </aside>
 
-    <main class="flex-1 flex flex-col bg-slate-950">
-      <div id="empty-chat" class="flex-1 flex items-center justify-center text-slate-500 text-sm">
-        Найдите человека по @username слева, чтобы начать диалог
+    <!-- ОБЛАСТЬ ЧАТА -->
+    <main class="flex-1 flex flex-col tg-chat-bg min-w-0">
+      <div id="empty-chat" class="flex-1 flex items-center justify-center">
+        <div class="px-4 py-1.5 rounded-full bg-[#17212b]/90 text-[#7f91a4] text-sm">
+          Выберите чат или создайте группу
+        </div>
       </div>
 
       <div id="chat-area" class="hidden flex-1 flex flex-col h-full">
-        <header class="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 backdrop-blur">
-          <div class="flex items-center gap-3">
-            <div id="peer-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm overflow-hidden">?</div>
-            <div>
+        <header class="h-14 px-5 border-b border-[#101921] bg-[#17212b] flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="peer-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-sm overflow-hidden shrink-0">?</div>
+            <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span id="peer-name" class="font-semibold text-sm">Пользователь</span>
-                <span id="peer-vip-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40">VIP</span>
+                <span id="peer-name" class="font-semibold text-sm truncate">Чат</span>
+                <span id="peer-vip-badge" class="hidden text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">VIP</span>
               </div>
-              <div id="peer-username" class="text-xs text-blue-400">@username</div>
+              <div id="peer-sub" class="text-xs text-[#7f91a4] truncate">@username</div>
             </div>
           </div>
 
-          <button onclick="openGiftModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-semibold hover:bg-amber-500/25 transition">
+          <button id="gift-header-btn" onclick="openGiftModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2b5278] text-amber-400 text-xs font-medium transition shrink-0">
             🎁 Подарок / Xeon
           </button>
         </header>
 
-        <div id="messages-list" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+        <div id="messages-list" class="flex-1 overflow-y-auto tg-scroll px-4 sm:px-8 py-4 space-y-1.5"></div>
 
-        <form id="message-form" class="p-4 border-t border-slate-800 bg-slate-900/60 flex gap-3">
-          <input id="message-input" type="text" placeholder="Напишите сообщение..." autocomplete="off" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 font-medium text-sm transition">
-            Отправить
+        <form id="message-form" class="px-4 py-2.5 bg-[#17212b] border-t border-[#101921] flex items-center gap-2 shrink-0">
+          <input id="message-input" type="text" placeholder="Написать сообщение..." autocomplete="off" class="flex-1 bg-[#242f3d] rounded-full px-4 py-2 text-sm text-white placeholder-[#7f91a4] focus:outline-none focus:ring-1 focus:ring-[#5288c1]" />
+          <button type="submit" class="w-10 h-10 rounded-full bg-[#5288c1] hover:bg-[#5e97d3] flex items-center justify-center text-white text-base transition shrink-0" title="Отправить">
+            ➤
           </button>
         </form>
       </div>
@@ -342,6 +398,7 @@
       getDoc,
       collection,
       query,
+      where,
       orderBy,
       onSnapshot,
       addDoc,
@@ -389,13 +446,18 @@
     let authMode = 'login';
     let currentUser = null;
     let myProfile = null;
-    let currentPeer = null;
+    let activeChat = null; // { type: 'dm' | 'group', id, data }
+    let chatFilter = 'all';
     let allUsers = [];
     let allUsersWithMe = [];
+    let usersById = {};
+    let myGroups = [];
     let unsubscribeMessages = null;
+    let unsubscribeGroups = null;
 
     let draftAvatarUrl = '';
     let draftAvatarEmoji = '';
+    let draftGroupEmoji = '💬';
 
     function normalizeUsername(raw) {
       return raw.trim().toLowerCase().replace(/^@+/, '');
@@ -403,12 +465,22 @@
     function usernameToEmail(username) {
       return `${username}@zeondiskon.local`;
     }
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
     function renderAvatarContent(el, user, fallbackText = '?') {
       const name = user?.name || fallbackText;
       if (user?.avatarUrl) {
-        el.innerHTML = `<img src="${user.avatarUrl}" alt="${name}" class="w-full h-full object-cover" />`;
+        el.innerHTML = `<img src="${user.avatarUrl}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" />`;
       } else if (user?.avatarEmoji) {
         el.textContent = user.avatarEmoji;
       } else {
@@ -416,6 +488,78 @@
       }
     }
 
+    // --- ФИЛЬТР ЧАТОВ ---
+    window.setChatFilter = (f) => {
+      chatFilter = f;
+      ['all', 'dm', 'group'].forEach((k) => {
+        const btn = document.getElementById(`ftab-${k}`);
+        btn.className = k === f
+          ? 'flex-1 py-1.5 rounded-lg bg-[#2b5278] text-white transition'
+          : 'flex-1 py-1.5 rounded-lg text-[#7f91a4] hover:bg-[#202b36] hover:text-white transition';
+      });
+      renderChatsList();
+    };
+
+    // --- ГРУППЫ ---
+    window.pickGroupEmoji = (emoji) => {
+      draftGroupEmoji = emoji;
+      document.getElementById('group-avatar-preview').textContent = emoji;
+    };
+
+    window.openGroupModal = () => {
+      draftGroupEmoji = '💬';
+      document.getElementById('group-avatar-preview').textContent = '💬';
+      document.getElementById('group-name-input').value = '';
+      document.getElementById('group-msg').classList.add('hidden');
+      const box = document.getElementById('group-members-list');
+      if (!allUsers.length) {
+        box.innerHTML = `<div class="text-xs text-[#7f91a4] py-2">Пока нет других пользователей</div>`;
+      } else {
+        box.innerHTML = allUsers.map((u) => `
+          <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#202b36] cursor-pointer">
+            <input type="checkbox" value="${u.uid}" class="group-member-cb accent-[#5288c1]" />
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center text-xs font-bold overflow-hidden shrink-0">
+              ${u.avatarUrl ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />` : escapeHtml(u.avatarEmoji || (u.name || '?')[0].toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm truncate">${escapeHtml(u.name)}</div>
+              <div class="text-[11px] text-[#7f91a4] truncate">@${escapeHtml(u.username)}</div>
+            </div>
+          </label>
+        `).join('');
+      }
+      document.getElementById('group-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('group-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById('group-name-input').value.trim();
+      const msgEl = document.getElementById('group-msg');
+      if (!name) return;
+
+      const selected = Array.from(document.querySelectorAll('.group-member-cb:checked')).map((el) => el.value);
+      const members = Array.from(new Set([currentUser.uid, ...selected]));
+
+      try {
+        const ref = await addDoc(collection(db, 'groups'), {
+          name,
+          avatarEmoji: draftGroupEmoji,
+          members,
+          createdBy: currentUser.uid,
+          lastText: 'Группа создана',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        closeModal('group-modal');
+        openGroupChat({ id: ref.id, name, avatarEmoji: draftGroupEmoji, members, createdBy: currentUser.uid });
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center text-red-400';
+      }
+    });
+
+    // --- ПРОФИЛЬ ---
     function updateEditAvatarPreview() {
       const preview = document.getElementById('edit-avatar-preview');
       const nameVal = document.getElementById('edit-name-input').value.trim() || myProfile?.name || '?';
@@ -454,9 +598,6 @@
     document.getElementById('avatar-file-input').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const msgEl = document.getElementById('profile-msg');
-      msgEl.classList.add('hidden');
-
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -466,19 +607,14 @@
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
-
           const side = Math.min(img.width, img.height);
-          const sx = (img.width - side) / 2;
-          const sy = (img.height - side) / 2;
-          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-
-          let quality = 0.82;
-          let dataUrl = canvas.toDataURL('image/jpeg', quality);
-          while (dataUrl.length > 700000 && quality > 0.35) {
-            quality -= 0.1;
-            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          let q = 0.82;
+          let dataUrl = canvas.toDataURL('image/jpeg', q);
+          while (dataUrl.length > 700000 && q > 0.35) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', q);
           }
-
           draftAvatarEmoji = '';
           draftAvatarUrl = dataUrl;
           updateEditAvatarPreview();
@@ -516,6 +652,7 @@
       }
     });
 
+    // --- АВТОРИЗАЦИЯ ---
     const usernameInput = document.getElementById('auth-username');
     const usernameHint = document.getElementById('username-hint');
     let checkTimer = null;
@@ -527,12 +664,12 @@
 
       if (authMode === 'login') {
         usernameHint.textContent = 'Введите ваш @username для входа';
-        usernameHint.className = 'text-[11px] text-slate-500 mt-1';
+        usernameHint.className = 'text-[11px] text-[#7f91a4] mt-1';
         return;
       }
       if (!clean) {
         usernameHint.textContent = 'Латиница, цифры и _, от 4 до 20 символов';
-        usernameHint.className = 'text-[11px] text-slate-500 mt-1';
+        usernameHint.className = 'text-[11px] text-[#7f91a4] mt-1';
         return;
       }
       if (!USERNAME_REGEX.test(clean)) {
@@ -542,7 +679,6 @@
       }
 
       usernameHint.textContent = 'Проверка...';
-      usernameHint.className = 'text-[11px] text-slate-400 mt-1';
       checkTimer = setTimeout(async () => {
         try {
           const snap = await getDoc(doc(db, 'usernames', clean));
@@ -550,7 +686,6 @@
           usernameHint.className = `text-[11px] mt-1 ${snap.exists() ? 'text-red-400' : 'text-emerald-400'}`;
         } catch {
           usernameHint.textContent = 'Не удалось проверить юзернейм';
-          usernameHint.className = 'text-[11px] text-slate-500 mt-1';
         }
       }, 350);
     });
@@ -561,518 +696,6 @@
       document.getElementById('name-field').classList.toggle('hidden', !isReg);
       document.getElementById('auth-submit').textContent = isReg ? 'Зарегистрироваться' : 'Войти';
       document.getElementById('tab-login').className = isReg
-        ? 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition'
-        : 'flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition';
-      document.getElementById('tab-register').className = !isReg
-        ? 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition'
-        : 'flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition';
-      document.getElementById('auth-error').classList.add('hidden');
-    };
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = normalizeUsername(document.getElementById('auth-username').value);
-      const password = document.getElementById('auth-password').value;
-      const name = document.getElementById('auth-name').value.trim();
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-
-      try {
-        if (!USERNAME_REGEX.test(username)) {
-          throw new Error('Юзернейм: 4–20 символов (латиница, цифры, _)');
-        }
-        const syntheticEmail = usernameToEmail(username);
-
-        if (authMode === 'register') {
-          if (!name) throw new Error('Введите ваше имя');
-          const existing = await getDoc(doc(db, 'usernames', username));
-          if (existing.exists()) throw new Error(`Юзернейм @${username} уже занят`);
-
-          const cred = await createUserWithEmailAndPassword(auth, syntheticEmail, password);
-          await runTransaction(db, async (tx) => {
-            const usernameRef = doc(db, 'usernames', username);
-            if ((await tx.get(usernameRef)).exists()) {
-              throw new Error(`Юзернейм @${username} уже занят`);
-            }
-            tx.set(usernameRef, { uid: cred.user.uid, createdAt: serverTimestamp() });
-            tx.set(doc(db, 'users', cred.user.uid), {
-              uid: cred.user.uid,
-              name,
-              username,
-              avatarUrl: '',
-              avatarEmoji: '',
-              xeon: 0,
-              vipXeon: false,
-              gifts: [],
-              nfts: [],
-              createdAt: serverTimestamp()
-            });
-          });
-        } else {
-          await signInWithEmailAndPassword(auth, syntheticEmail, password);
-        }
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    window.logout = () => signOut(auth);
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      document.getElementById('auth-screen').classList.toggle('hidden', !!user);
-      document.getElementById('app-screen').classList.toggle('hidden', !user);
-      if (user) {
-        loadUsers();
-      } else if (unsubscribeMessages) {
-        unsubscribeMessages();
-      }
-    });
-
-    function loadUsers() {
-      onSnapshot(collection(db, 'users'), (snapshot) => {
-        allUsers = [];
-        allUsersWithMe = [];
-        snapshot.forEach((docSnap) => {
-          const u = docSnap.data();
-          allUsersWithMe.push(u);
-          if (u.uid === currentUser.uid) {
-            myProfile = u;
-            const isAdmin = (u.username || '').toLowerCase() === ADMIN_USERNAME;
-            document.getElementById('admin-panel-btn').classList.toggle('hidden', !isAdmin);
-
-            document.getElementById('my-name').textContent = u.name;
-            document.getElementById('my-username').textContent = `@${u.username}`;
-            document.getElementById('my-xeon').textContent = u.xeon ?? 0;
-            document.getElementById('modal-xeon-balance').textContent = u.xeon ?? 0;
-            const myAv = document.getElementById('my-avatar');
-            renderAvatarContent(myAv, u);
-            myAv.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ${
-              u.vipXeon ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30' : ''
-            }`;
-            document.getElementById('my-vip-badge').classList.toggle('hidden', !u.vipXeon);
-
-            const buyBtn = document.getElementById('buy-vip-btn');
-            if (u.vipXeon) {
-              buyBtn.textContent = '👑 VIP Xeon уже активен';
-              buyBtn.disabled = true;
-              buyBtn.className = 'w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 font-bold text-sm cursor-default';
-            } else {
-              buyBtn.textContent = `Купить VIP Xeon за ${VIP_PRICE} ⚡`;
-              buyBtn.disabled = false;
-              buyBtn.className = 'w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-sm hover:opacity-90 transition';
-            }
-          } else {
-            allUsers.push(u);
-            if (currentPeer && currentPeer.uid === u.uid) {
-              currentPeer = u;
-              updatePeerHeader(u);
-            }
-          }
-        });
-        renderUsers(document.getElementById('search-users').value);
-      });
-    }
-
-    function updatePeerHeader(u) {
-      document.getElementById('peer-name').textContent = u.name;
-      document.getElementById('peer-username').textContent = `@${u.username}`;
-      const av = document.getElementById('peer-avatar');
-      renderAvatarContent(av, u);
-      av.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm overflow-hidden ${
-        u.vipXeon ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30' : ''
-      }`;
-      document.getElementById('peer-vip-badge').classList.toggle('hidden', !u.vipXeon);
-    }
-
-    document.getElementById('search-users').addEventListener('input', (e) => renderUsers(e.target.value));
-
-    function renderUsers(filter = '') {
-      const list = document.getElementById('users-list');
-      list.innerHTML = '';
-      const q = normalizeUsername(filter);
-      const filtered = allUsers.filter((u) => !q || (u.username || '').includes(q) || (u.name || '').toLowerCase().includes(q));
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">Никто не найден</div>`;
-        return;
-      }
-
-      filtered.forEach((u) => {
-        const active = currentPeer && currentPeer.uid === u.uid;
-        const btn = document.createElement('button');
-        btn.className = `w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
-          active ? 'bg-slate-800 border border-purple-500/40' : 'hover:bg-slate-800/60'
-        }`;
-        const avatarInner = u.avatarUrl
-          ? `<img src="${u.avatarUrl}" alt="${u.name}" class="w-full h-full object-cover" />`
-          : (u.avatarEmoji || (u.name || '?')[0].toUpperCase());
-
-        btn.innerHTML = `
-          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600/80 to-purple-600/80 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ${
-            u.vipXeon ? 'ring-2 ring-amber-400' : ''
-          }">
-            ${avatarInner}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-medium truncate">${u.name}</span>
-              ${u.vipXeon ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40">VIP</span>' : ''}
-            </div>
-            <div class="text-xs text-blue-400 truncate">@${u.username}</div>
-          </div>
-        `;
-        btn.onclick = () => openChat(u);
-        list.appendChild(btn);
-      });
-    }
-
-    function getChatId(uid1, uid2) {
-      return [uid1, uid2].sort().join('_');
-    }
-
-    function openChat(peer) {
-      currentPeer = peer;
-      renderUsers(document.getElementById('search-users').value);
-      document.getElementById('empty-chat').classList.add('hidden');
-      document.getElementById('chat-area').classList.remove('hidden');
-      updatePeerHeader(peer);
-
-      if (unsubscribeMessages) unsubscribeMessages();
-      const chatId = getChatId(currentUser.uid, peer.uid);
-      const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
-
-      unsubscribeMessages = onSnapshot(q, (snapshot) => {
-        const list = document.getElementById('messages-list');
-        list.innerHTML = '';
-        snapshot.forEach((docSnap) => {
-          const m = docSnap.data();
-          const isMe = m.senderId === currentUser.uid;
-          const div = document.createElement('div');
-
-          if (m.type === 'xeon_gift') {
-            div.className = 'flex justify-center';
-            div.innerHTML = `
-              <div class="px-4 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5">
-                ⚡ ${isMe ? 'Вы отправили' : `@${m.senderUsername} отправил(а)`} <span class="text-amber-400 font-bold">${m.amount} Xeon</span>
-              </div>
-            `;
-          } else if (m.type === 'item_gift') {
-            div.className = 'flex justify-center';
-            div.innerHTML = `
-              <div class="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-900/50 to-pink-900/50 border border-purple-500/40 text-center">
-                <div class="text-3xl mb-1">${m.emoji}</div>
-                <div class="text-xs font-bold text-white">${m.itemName}</div>
-                <div class="text-[11px] text-purple-300">${isMe ? 'Вы подарили' : `Подарок от @${m.senderUsername}`} • ${m.price} ⚡</div>
-              </div>
-            `;
-          } else {
-            div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
-            div.innerHTML = `
-              <div class="max-w-[70%] px-4 py-2.5 rounded-2xl text-sm ${
-                isMe
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-br-sm'
-                  : 'bg-slate-800 text-slate-100 rounded-bl-sm'
-              }">${m.text}</div>
-            `;
-          }
-          list.appendChild(div);
-        });
-        list.scrollTop = list.scrollHeight;
-      });
-    }
-
-    document.getElementById('message-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentPeer) return;
-      const input = document.getElementById('message-input');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-
-      await addDoc(collection(db, 'chats', getChatId(currentUser.uid, currentPeer.uid), 'messages'), {
-        text,
-        senderId: currentUser.uid,
-        type: 'text',
-        createdAt: serverTimestamp()
-      });
-    });
-
-    window.openVipModal = () => {
-      document.getElementById('vip-status-msg').classList.add('hidden');
-      document.getElementById('vip-modal').classList.remove('hidden');
-    };
-    window.buyVipXeon = async () => {
-      const msgEl = document.getElementById('vip-status-msg');
-      msgEl.classList.add('hidden');
-      try {
-        await runTransaction(db, async (tx) => {
-          const ref = doc(db, 'users', currentUser.uid);
-          const data = (await tx.get(ref)).data();
-          if (data.vipXeon) throw new Error('VIP Xeon уже активен');
-          if ((data.xeon ?? 0) < VIP_PRICE) throw new Error(`Недостаточно Xeon (нужно ${VIP_PRICE} ⚡)`);
-          tx.update(ref, { xeon: increment(-VIP_PRICE), vipXeon: true });
-        });
-        msgEl.textContent = '🎉 Поздравляем! VIP Xeon активирован!';
-        msgEl.className = 'text-xs text-center mb-3 text-emerald-400';
-      } catch (err) {
-        msgEl.textContent = err.message;
-        msgEl.className = 'text-xs text-center mb-3 text-red-400';
-      }
-    };
-
-    window.openGiftModal = () => {
-      if (!currentPeer) return;
-      document.getElementById('gift-peer-name').textContent = `@${currentPeer.username}`;
-      document.getElementById('gift-error').classList.add('hidden');
-      renderGiftsGrid();
-      document.getElementById('gift-modal').classList.remove('hidden');
-    };
-
-    window.switchGiftTab = (tab) => {
-      const isGifts = tab === 'gifts';
-      document.getElementById('gift-tab-gifts').classList.toggle('hidden', !isGifts);
-      document.getElementById('gift-tab-xeon').classList.toggle('hidden', isGifts);
-      document.getElementById('gtab-gifts').className = isGifts
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
-      document.getElementById('gtab-xeon').className = !isGifts
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 transition'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
-    };
-
-    function renderGiftsGrid() {
-      const grid = document.getElementById('gift-tab-gifts');
-      grid.innerHTML = '';
-      GIFTS_CATALOG.forEach((g) => {
-        const btn = document.createElement('button');
-        btn.className = 'p-3 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-purple-500 transition flex flex-col items-center gap-1';
-        btn.innerHTML = `
-          <span class="text-2xl">${g.emoji}</span>
-          <span class="text-[11px] font-medium">${g.name}</span>
-          <span class="text-[11px] font-bold text-amber-400">${g.price} ⚡</span>
-        `;
-        btn.onclick = () => sendItemGift(g);
-        grid.appendChild(btn);
-      });
-    }
-
-    async function sendItemGift(gift) {
-      const errEl = document.getElementById('gift-error');
-      errEl.classList.add('hidden');
-      try {
-        await runTransaction(db, async (tx) => {
-          const myRef = doc(db, 'users', currentUser.uid);
-          const peerRef = doc(db, 'users', currentPeer.uid);
-          const myData = (await tx.get(myRef)).data();
-          if ((myData.xeon ?? 0) < gift.price) throw new Error('Недостаточно Xeon');
-          tx.update(myRef, { xeon: increment(-gift.price) });
-          tx.update(peerRef, {
-            gifts: arrayUnion({
-              id: gift.id,
-              emoji: gift.emoji,
-              name: gift.name,
-              from: myProfile?.username || 'user',
-              ts: Date.now()
-            })
-          });
-        });
-
-        await addDoc(collection(db, 'chats', getChatId(currentUser.uid, currentPeer.uid), 'messages'), {
-          type: 'item_gift',
-          emoji: gift.emoji,
-          itemName: gift.name,
-          price: gift.price,
-          senderId: currentUser.uid,
-          senderUsername: myProfile?.username || 'user',
-          createdAt: serverTimestamp()
-        });
-        closeModal('gift-modal');
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    window.setGiftAmount = (n) => { document.getElementById('gift-amount').value = n; };
-    window.sendXeonGift = async () => {
-      const amount = parseInt(document.getElementById('gift-amount').value, 10);
-      const errEl = document.getElementById('gift-error');
-      errEl.classList.add('hidden');
-      if (!amount || amount <= 0) {
-        errEl.textContent = 'Введите корректное число';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      try {
-        await runTransaction(db, async (tx) => {
-          const myRef = doc(db, 'users', currentUser.uid);
-          const peerRef = doc(db, 'users', currentPeer.uid);
-          if (((await tx.get(myRef)).data().xeon ?? 0) < amount) {
-            throw new Error('Недостаточно Xeon на балансе');
-          }
-          tx.update(myRef, { xeon: increment(-amount) });
-          tx.update(peerRef, { xeon: increment(amount) });
-        });
-        await addDoc(collection(db, 'chats', getChatId(currentUser.uid, currentPeer.uid), 'messages'), {
-          type: 'xeon_gift',
-          amount,
-          senderId: currentUser.uid,
-          senderUsername: myProfile?.username || 'user',
-          createdAt: serverTimestamp()
-        });
-        closeModal('gift-modal');
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      }
-    };
-
-    window.openNftModal = () => {
-      document.getElementById('nft-msg').classList.add('hidden');
-      renderNftShop();
-      renderMyCollection();
-      document.getElementById('nft-modal').classList.remove('hidden');
-    };
-
-    window.switchNftTab = (tab) => {
-      const isShop = tab === 'shop';
-      document.getElementById('nft-shop-grid').classList.toggle('hidden', !isShop);
-      document.getElementById('nft-my-grid').classList.toggle('hidden', isShop);
-      document.getElementById('ntab-shop').className = isShop
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-purple-600 to-pink-600 text-white transition'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
-      document.getElementById('ntab-my').className = !isShop
-        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-purple-600 to-pink-600 text-white transition'
-        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
-      if (!isShop) renderMyCollection();
-    };
-
-    function renderNftShop() {
-      const grid = document.getElementById('nft-shop-grid');
-      grid.innerHTML = '';
-      NFT_CATALOG.forEach((n) => {
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-xl bg-slate-800/80 border border-purple-500/30 flex flex-col items-center text-center gap-1.5';
-        card.innerHTML = `
-          <div class="text-4xl mb-1">${n.emoji}</div>
-          <div class="text-sm font-bold">${n.name}</div>
-          <div class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">${n.rarity} • ${n.supply} шт.</div>
-          <button class="mt-2 w-full py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-xs font-bold hover:opacity-90 transition">
-            Купить за ${n.price} ⚡
-          </button>
-        `;
-        card.querySelector('button').onclick = () => buyNft(n);
-        grid.appendChild(card);
-      });
-    }
-
-    async function buyNft(nft) {
-      const msgEl = document.getElementById('nft-msg');
-      msgEl.classList.add('hidden');
-      try {
-        let serialNum = 1;
-        await runTransaction(db, async (tx) => {
-          const userRef = doc(db, 'users', currentUser.uid);
-          const statRef = doc(db, 'nft_stats', nft.id);
-          const userData = (await tx.get(userRef)).data();
-          const statSnap = await tx.get(statRef);
-          const minted = statSnap.exists() ? (statSnap.data().minted || 0) : 0;
-
-          if (minted >= nft.supply) throw new Error('Этот NFT полностью распродан');
-          if ((userData.xeon ?? 0) < nft.price) throw new Error('Недостаточно Xeon');
-
-          serialNum = minted + 1;
-          tx.set(statRef, { minted: serialNum }, { merge: true });
-          tx.update(userRef, {
-            xeon: increment(-nft.price),
-            nfts: arrayUnion({
-              id: `${nft.id}_${serialNum}`,
-              name: nft.name,
-              emoji: nft.emoji,
-              rarity: nft.rarity,
-              serial: serialNum,
-              supply: nft.supply,
-              boughtAt: Date.now()
-            })
-          });
-        });
-        msgEl.textContent = `🎉 Вы купили ${nft.name} #${serialNum}/${nft.supply}!`;
-        msgEl.className = 'text-xs text-center mt-3 text-emerald-400';
-        renderMyCollection();
-      } catch (err) {
-        msgEl.textContent = err.message;
-        msgEl.className = 'text-xs text-center mt-3 text-red-400';
-      }
-    }
-
-    function renderMyCollection() {
-      const box = document.getElementById('nft-my-grid');
-      const nfts = myProfile?.nfts || [];
-      const gifts = myProfile?.gifts || [];
-      box.innerHTML = `
-        <div>
-          <div class="text-xs font-semibold text-purple-300 mb-2">Мои NFT (${nfts.length})</div>
-          ${nfts.length ? `<div class="grid grid-cols-2 gap-2">${nfts.map(n => `
-            <div class="p-3 rounded-xl bg-slate-800 border border-purple-500/40 text-center">
-              <div class="text-3xl">${n.emoji}</div>
-              <div class="text-xs font-bold mt-1">${n.name}</div>
-              <div class="text-[10px] text-purple-300">#${n.serial}/${n.supply} • ${n.rarity}</div>
-            </div>
-          `).join('')}</div>` : '<div class="text-xs text-slate-500">Пока нет NFT</div>'}
-        </div>
-        <div>
-          <div class="text-xs font-semibold text-pink-300 mb-2">Полученные подарки (${gifts.length})</div>
-          ${gifts.length ? `<div class="grid grid-cols-3 gap-2">${gifts.map(g => `
-            <div class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-center">
-              <div class="text-2xl">${g.emoji}</div>
-              <div class="text-[10px] font-medium truncate">${g.name}</div>
-              <div class="text-[9px] text-slate-400 truncate">от @${g.from}</div>
-            </div>
-          `).join('')}</div>` : '<div class="text-xs text-slate-500">Пока нет подарков</div>'}
-        </div>
-      `;
-    }
-
-    window.openAdminModal = () => {
-      if ((myProfile?.username || '').toLowerCase() !== ADMIN_USERNAME) return;
-      const sel = document.getElementById('admin-user-select');
-      sel.innerHTML = allUsersWithMe.map(u => `
-        <option value="${u.uid}">@${u.username} — ${u.name} (${u.xeon ?? 0} ⚡${u.vipXeon ? ', VIP' : ''})</option>
-      `).join('');
-      document.getElementById('admin-msg').classList.add('hidden');
-      document.getElementById('admin-modal').classList.remove('hidden');
-    };
-
-    window.adminGiveXeon = async (sign) => {
-      const msgEl = document.getElementById('admin-msg');
-      const targetUid = document.getElementById('admin-user-select').value;
-      const amount = Math.abs(parseInt(document.getElementById('admin-xeon-amount').value, 10) || 0);
-      if (!targetUid || !amount) return;
-      try {
-        await updateDoc(doc(db, 'users', targetUid), { xeon: increment(sign * amount) });
-        msgEl.textContent = sign > 0 ? `✅ Выдано +${amount} Xeon` : `✅ Списано -${amount} Xeon`;
-        msgEl.className = 'text-xs text-center text-emerald-400';
-      } catch (err) {
-        msgEl.textContent = err.message;
-        msgEl.className = 'text-xs text-center text-red-400';
-      }
-    };
-
-    window.adminSetVip = async (status) => {
-      const msgEl = document.getElementById('admin-msg');
-      const targetUid = document.getElementById('admin-user-select').value;
-      if (!targetUid) return;
-      try {
-        await updateDoc(doc(db, 'users', targetUid), { vipXeon: status });
-        msgEl.textContent = status ? '👑 Подписка VIP Xeon выдана' : 'VIP Xeon отозвана';
-        msgEl.className = 'text-xs text-center text-emerald-400';
-      } catch (err) {
-        msgEl.textContent = err.message;
-        msgEl.className = 'text-xs text-center text-red-400';
-      }
-    };
-  </script>
-</body>
-</html>
+        ? 'flex-1 py-2 rounded-lg text-sm font-medium text-[#7f91a4] hover:text-white transition'
+        : 'flex-1 py-2 rounded-lg text-sm font-medium bg-[#2b5278] text-white transition';
+      document.getElementById('tab-register').className
