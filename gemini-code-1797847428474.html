@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeondiskon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
+
+  <div id="auth-screen" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div class="flex items-center justify-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center font-bold text-xl">Z</div>
+      <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Zeondiskon</h1>
+    </div>
+
+    <div class="flex bg-slate-800/80 p-1 rounded-xl mb-6" role="tablist">
+      <button type="button" id="tab-login" data-mode="login" class="flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition">Вход</button>
+      <button type="button" id="tab-register" data-mode="register" class="flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition">Регистрация</button>
+    </div>
+
+    <form id="auth-form" class="space-y-4">
+      <div id="name-field" class="hidden">
+        <label class="block text-xs text-slate-400 mb-1">Имя</label>
+        <input id="auth-name" type="text" placeholder="Например: Алексей" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Юзернейм</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+          <input id="auth-username" type="text" required placeholder="dedule_2" autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+        <p id="username-hint" class="text-[11px] text-slate-500 mt-1">Латиница, цифры и _, от 4 до 20 символов</p>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Пароль</label>
+        <input id="auth-password" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+      </div>
+
+      <p id="auth-error" class="text-red-400 text-xs hidden"></p>
+      <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 font-medium text-sm transition">
+        Войти
+      </button>
+    </form>
+  </div>
+
+  <!-- Независимый UI-скрипт: вкладка Регистрация всегда открывается -->
+  <script>
+    (function () {
+      window.__zeonAuthMode = 'login';
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const nameField = document.getElementById('name-field');
+      const submitBtn = document.getElementById('auth-submit');
+      const errorEl = document.getElementById('auth-error');
+
+      function setMode(mode) {
+        window.__zeonAuthMode = mode;
+        const isReg = mode === 'register';
+        nameField.classList.toggle('hidden', !isReg);
+        submitBtn.textContent = isReg ? 'Зарегистрироваться' : 'Войти';
+        tabLogin.className = isReg
+          ? 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition'
+          : 'flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition';
+        tabRegister.className = !isReg
+          ? 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition'
+          : 'flex-1 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white transition';
+        errorEl.classList.add('hidden');
+      }
+
+      tabLogin.addEventListener('click', () => setMode('login'));
+      tabRegister.addEventListener('click', () => setMode('register'));
+    })();
+  </script>
+
+  <!-- Модуль Firebase (подставьте свой firebaseConfig) -->
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "ВАШ_API_KEY",
+      authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
+      projectId: "ВАШ_ПРОЕКТ",
+      storageBucket: "ВАШ_ПРОЕКТ.appspot.com",
+      messagingSenderId: "ВАШ_SENDER_ID",
+      appId: "ВАШ_APP_ID"
+    };
+
+    const form = document.getElementById('auth-form');
+    const errorEl = document.getElementById('auth-error');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.add('hidden');
+
+      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('ВАШ_')) {
+        errorEl.textContent = 'Не заполнен firebaseConfig в index.html — вставьте ключи из Firebase Console.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+        ]);
+
+        const app = initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        const rawUser = document.getElementById('auth-username').value.trim().toLowerCase().replace(/^@+/, '');
+        const password = document.getElementById('auth-password').value;
+        const name = document.getElementById('auth-name').value.trim();
+
+        if (!/^[a-z0-9_]{4,20}$/.test(rawUser)) {
+          throw new Error('Юзернейм: 4–20 символов (a-z, 0-9, _)');
+        }
+        const syntheticEmail = `${rawUser}@zeondiskon.local`;
+
+        if (window.__zeonAuthMode === 'register') {
+          if (!name) throw new Error('Введите имя');
+          const existing = await fsMod.getDoc(fsMod.doc(db, 'usernames', rawUser));
+          if (existing.exists()) throw new Error(`@${rawUser} уже занят`);
+
+          const cred = await authMod.createUserWithEmailAndPassword(auth, syntheticEmail, password);
+          await fsMod.runTransaction(db, async (tx) => {
+            const uRef = fsMod.doc(db, 'usernames', rawUser);
+            if ((await tx.get(uRef)).exists()) throw new Error(`@${rawUser} уже занят`);
+            tx.set(uRef, { uid: cred.user.uid, createdAt: fsMod.serverTimestamp() });
+            tx.set(fsMod.doc(db, 'users', cred.user.uid), {
+              uid: cred.user.uid,
+              name,
+              username: rawUser,
+              xeon: 0,
+              vipXeon: false,
+              gifts: [],
+              nfts: [],
+              createdAt: fsMod.serverTimestamp()
+            });
+          });
+          alert('Аккаунт создан! Теперь обновите страницу или подключите основной экран чата.');
+        } else {
+          await authMod.signInWithEmailAndPassword(auth, syntheticEmail, password);
+          alert('Вход выполнен!');
+        }
+      } catch (err) {
+        errorEl.textContent = err?.message || String(err);
+        errorEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
