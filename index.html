@@ -698,4 +698,592 @@
       document.getElementById('tab-login').className = isReg
         ? 'flex-1 py-2 rounded-lg text-sm font-medium text-[#7f91a4] hover:text-white transition'
         : 'flex-1 py-2 rounded-lg text-sm font-medium bg-[#2b5278] text-white transition';
-      document.getElementById('tab-register').className
+      document.getElementById('tab-register').className = !isReg
+        ? 'flex-1 py-2 rounded-lg text-sm font-medium text-[#7f91a4] hover:text-white transition'
+        : 'flex-1 py-2 rounded-lg text-sm font-medium bg-[#2b5278] text-white transition';
+      document.getElementById('auth-error').classList.add('hidden');
+    };
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = normalizeUsername(document.getElementById('auth-username').value);
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      try {
+        if (!USERNAME_REGEX.test(username)) {
+          throw new Error('Юзернейм: 4–20 символов (латиница, цифры, _)');
+        }
+        const syntheticEmail = usernameToEmail(username);
+
+        if (authMode === 'register') {
+          if (!name) throw new Error('Введите ваше имя');
+          const existing = await getDoc(doc(db, 'usernames', username));
+          if (existing.exists()) throw new Error(`Юзернейм @${username} уже занят`);
+
+          const cred = await createUserWithEmailAndPassword(auth, syntheticEmail, password);
+          await runTransaction(db, async (tx) => {
+            const usernameRef = doc(db, 'usernames', username);
+            if ((await tx.get(usernameRef)).exists()) {
+              throw new Error(`Юзернейм @${username} уже занят`);
+            }
+            tx.set(usernameRef, { uid: cred.user.uid, createdAt: serverTimestamp() });
+            tx.set(doc(db, 'users', cred.user.uid), {
+              uid: cred.user.uid,
+              name,
+              username,
+              avatarUrl: '',
+              avatarEmoji: '',
+              xeon: 0,
+              vipXeon: false,
+              gifts: [],
+              nfts: [],
+              createdAt: serverTimestamp()
+            });
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, syntheticEmail, password);
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    window.logout = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      document.getElementById('auth-screen').classList.toggle('hidden', !!user);
+      document.getElementById('app-screen').classList.toggle('hidden', !user);
+      if (user) {
+        loadUsers();
+        loadGroups();
+      } else {
+        if (unsubscribeMessages) unsubscribeMessages();
+        if (unsubscribeGroups) unsubscribeGroups();
+      }
+    });
+
+    function loadUsers() {
+      onSnapshot(collection(db, 'users'), (snapshot) => {
+        allUsers = [];
+        allUsersWithMe = [];
+        usersById = {};
+        snapshot.forEach((docSnap) => {
+          const u = docSnap.data();
+          usersById[u.uid] = u;
+          allUsersWithMe.push(u);
+          if (u.uid === currentUser.uid) {
+            myProfile = u;
+            const isAdmin = (u.username || '').toLowerCase() === ADMIN_USERNAME;
+            document.getElementById('admin-panel-btn').classList.toggle('hidden', !isAdmin);
+
+            document.getElementById('my-name').textContent = u.name;
+            document.getElementById('my-username').textContent = `@${u.username}`;
+            document.getElementById('my-xeon').textContent = u.xeon ?? 0;
+            document.getElementById('modal-xeon-balance').textContent = u.xeon ?? 0;
+            const myAv = document.getElementById('my-avatar');
+            renderAvatarContent(myAv, u);
+            myAv.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ${
+              u.vipXeon ? 'ring-2 ring-amber-400' : ''
+            }`;
+            document.getElementById('my-vip-badge').classList.toggle('hidden', !u.vipXeon);
+
+            const buyBtn = document.getElementById('buy-vip-btn');
+            if (u.vipXeon) {
+              buyBtn.textContent = '👑 VIP Xeon уже активен';
+              buyBtn.disabled = true;
+              buyBtn.className = 'w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 font-bold text-sm cursor-default';
+            } else {
+              buyBtn.textContent = `Купить VIP Xeon за ${VIP_PRICE} ⚡`;
+              buyBtn.disabled = false;
+              buyBtn.className = 'w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition';
+            }
+          } else {
+            allUsers.push(u);
+            if (activeChat?.type === 'dm' && activeChat.id === u.uid) {
+              activeChat.data = u;
+              updateChatHeader();
+            }
+          }
+        });
+        renderChatsList();
+      });
+    }
+
+    function loadGroups() {
+      const q = query(collection(db, 'groups'), where('members', 'array-contains', currentUser.uid));
+      unsubscribeGroups = onSnapshot(q, (snapshot) => {
+        myGroups = [];
+        snapshot.forEach((docSnap) => {
+          const g = { id: docSnap.id, ...docSnap.data() };
+          myGroups.push(g);
+          if (activeChat?.type === 'group' && activeChat.id === g.id) {
+            activeChat.data = g;
+            updateChatHeader();
+          }
+        });
+        renderChatsList();
+      });
+    }
+
+    document.getElementById('search-users').addEventListener('input', renderChatsList);
+
+    function renderChatsList() {
+      const list = document.getElementById('chats-list');
+      list.innerHTML = '';
+      const q = normalizeUsername(document.getElementById('search-users').value);
+
+      const items = [];
+      if (chatFilter === 'all' || chatFilter === 'group') {
+        myGroups.forEach((g) => {
+          if (!q || (g.name || '').toLowerCase().includes(q)) {
+            items.push({ type: 'group', id: g.id, title: g.name, sub: g.lastText || `${(g.members || []).length} участников`, data: g });
+          }
+        });
+      }
+      if (chatFilter === 'all' || chatFilter === 'dm') {
+        allUsers.forEach((u) => {
+          if (!q || (u.username || '').includes(q) || (u.name || '').toLowerCase().includes(q)) {
+            items.push({ type: 'dm', id: u.uid, title: u.name, sub: `@${u.username}`, data: u });
+          }
+        });
+      }
+
+      if (!items.length) {
+        list.innerHTML = `<div class="text-xs text-[#7f91a4] text-center py-8">Ничего не найдено</div>`;
+        return;
+      }
+
+      items.forEach((it) => {
+        const isActive = activeChat && activeChat.type === it.type && activeChat.id === it.id;
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition ${
+          isActive ? 'bg-[#2b5278]' : 'hover:bg-[#202b36]'
+        }`;
+
+        let avatarInner = '';
+        let ring = '';
+        if (it.type === 'group') {
+          avatarInner = escapeHtml(it.data.avatarEmoji || '💬');
+        } else {
+          ring = it.data.vipXeon ? 'ring-2 ring-amber-400' : '';
+          avatarInner = it.data.avatarUrl
+            ? `<img src="${it.data.avatarUrl}" class="w-full h-full object-cover" />`
+            : escapeHtml(it.data.avatarEmoji || (it.data.name || '?')[0].toUpperCase());
+        }
+
+        btn.innerHTML = `
+          <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden ${ring}">
+            ${avatarInner}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                ${it.type === 'group' ? '<span class="text-[11px] opacity-80">👥</span>' : ''}
+                <span class="text-sm font-medium truncate">${escapeHtml(it.title)}</span>
+                ${it.type === 'dm' && it.data.vipXeon ? '<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">VIP</span>' : ''}
+              </div>
+            </div>
+            <div class="text-xs ${isActive ? 'text-white/80' : 'text-[#7f91a4]'} truncate">${escapeHtml(it.sub)}</div>
+          </div>
+        `;
+        btn.onclick = () => (it.type === 'group' ? openGroupChat(it.data) : openDmChat(it.data));
+        list.appendChild(btn);
+      });
+    }
+
+    function updateChatHeader() {
+      if (!activeChat) return;
+      const av = document.getElementById('peer-avatar');
+      const giftBtn = document.getElementById('gift-header-btn');
+      const vipBadge = document.getElementById('peer-vip-badge');
+
+      if (activeChat.type === 'group') {
+        document.getElementById('peer-name').textContent = activeChat.data.name;
+        document.getElementById('peer-sub').textContent = `${(activeChat.data.members || []).length} участников`;
+        av.textContent = activeChat.data.avatarEmoji || '💬';
+        av.className = 'w-9 h-9 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center text-lg shrink-0';
+        vipBadge.classList.add('hidden');
+        giftBtn.classList.add('hidden');
+      } else {
+        const u = activeChat.data;
+        document.getElementById('peer-name').textContent = u.name;
+        document.getElementById('peer-sub').textContent = `@${u.username}`;
+        renderAvatarContent(av, u);
+        av.className = `w-9 h-9 rounded-full bg-gradient-to-tr from-[#2b5278] to-[#5288c1] flex items-center justify-center font-bold text-sm overflow-hidden shrink-0 ${
+          u.vipXeon ? 'ring-2 ring-amber-400' : ''
+        }`;
+        vipBadge.classList.toggle('hidden', !u.vipXeon);
+        giftBtn.classList.remove('hidden');
+      }
+    }
+
+    function getChatId(uid1, uid2) {
+      return [uid1, uid2].sort().join('_');
+    }
+
+    function openDmChat(peer) {
+      activeChat = { type: 'dm', id: peer.uid, data: peer };
+      renderChatsList();
+      document.getElementById('empty-chat').classList.add('hidden');
+      document.getElementById('chat-area').classList.remove('hidden');
+      updateChatHeader();
+
+      if (unsubscribeMessages) unsubscribeMessages();
+      const chatId = getChatId(currentUser.uid, peer.uid);
+      const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
+      unsubscribeMessages = onSnapshot(q, (snapshot) => renderMessages(snapshot, false));
+    }
+
+    function openGroupChat(group) {
+      activeChat = { type: 'group', id: group.id, data: group };
+      renderChatsList();
+      document.getElementById('empty-chat').classList.add('hidden');
+      document.getElementById('chat-area').classList.remove('hidden');
+      updateChatHeader();
+
+      if (unsubscribeMessages) unsubscribeMessages();
+      const q = query(collection(db, 'groups', group.id, 'messages'), orderBy('createdAt', 'asc'));
+      unsubscribeMessages = onSnapshot(q, (snapshot) => renderMessages(snapshot, true));
+    }
+
+    function renderMessages(snapshot, isGroup) {
+      const list = document.getElementById('messages-list');
+      list.innerHTML = '';
+      snapshot.forEach((docSnap) => {
+        const m = docSnap.data();
+        const isMe = m.senderId === currentUser.uid;
+        const div = document.createElement('div');
+        const timeStr = formatTime(m.createdAt);
+
+        if (m.type === 'xeon_gift') {
+          div.className = 'flex justify-center my-2';
+          div.innerHTML = `
+            <div class="px-4 py-1.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
+              ⚡ ${isMe ? 'Вы отправили' : `@${escapeHtml(m.senderUsername)} отправил(а)`} <span class="text-amber-400 font-bold">${m.amount} Xeon</span>
+            </div>
+          `;
+        } else if (m.type === 'item_gift') {
+          div.className = 'flex justify-center my-2';
+          div.innerHTML = `
+            <div class="px-5 py-3 rounded-2xl bg-[#182533] border border-[#5288c1]/40 text-center">
+              <div class="text-3xl mb-1">${m.emoji}</div>
+              <div class="text-xs font-bold text-white">${escapeHtml(m.itemName)}</div>
+              <div class="text-[11px] text-[#7f91a4]">${isMe ? 'Вы подарили' : `Подарок от @${escapeHtml(m.senderUsername)}`} • ${m.price} ⚡</div>
+            </div>
+          `;
+        } else {
+          const sender = usersById[m.senderId];
+          const senderName = m.senderName || sender?.name || 'Пользователь';
+          div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+          div.innerHTML = `
+            <div class="max-w-[75%] sm:max-w-[65%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
+              isMe
+                ? 'bg-[#2b5278] text-white rounded-br-sm'
+                : 'bg-[#182533] text-[#f5f5f5] rounded-bl-sm'
+            }">
+              ${isGroup && !isMe ? `<div class="text-[11px] font-semibold text-[#5288c1] mb-0.5">${escapeHtml(senderName)}</div>` : ''}
+              <div class="flex items-end gap-2">
+                <span class="break-words whitespace-pre-wrap">${escapeHtml(m.text)}</span>
+                <span class="text-[10px] ${isMe ? 'text-white/60' : 'text-[#7f91a4]'} shrink-0 leading-none pb-0.5">${timeStr}</span>
+              </div>
+            </div>
+          `;
+        }
+        list.appendChild(div);
+      });
+      list.scrollTop = list.scrollHeight;
+    }
+
+    document.getElementById('message-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeChat) return;
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      if (activeChat.type === 'group') {
+        await addDoc(collection(db, 'groups', activeChat.id, 'messages'), {
+          text,
+          senderId: currentUser.uid,
+          senderName: myProfile?.name || 'Пользователь',
+          type: 'text',
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, 'groups', activeChat.id), {
+          lastText: `${myProfile?.name || 'Кто-то'}: ${text}`,
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        await addDoc(collection(db, 'chats', getChatId(currentUser.uid, activeChat.id), 'messages'), {
+          text,
+          senderId: currentUser.uid,
+          type: 'text',
+          createdAt: serverTimestamp()
+        });
+      }
+    });
+
+    // --- VIP / ПОДАРКИ / NFT / АДМИН ---
+    window.openVipModal = () => {
+      document.getElementById('vip-status-msg').classList.add('hidden');
+      document.getElementById('vip-modal').classList.remove('hidden');
+    };
+    window.buyVipXeon = async () => {
+      const msgEl = document.getElementById('vip-status-msg');
+      msgEl.classList.add('hidden');
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, 'users', currentUser.uid);
+          const data = (await tx.get(ref)).data();
+          if (data.vipXeon) throw new Error('VIP Xeon уже активен');
+          if ((data.xeon ?? 0) < VIP_PRICE) throw new Error(`Недостаточно Xeon (нужно ${VIP_PRICE} ⚡)`);
+          tx.update(ref, { xeon: increment(-VIP_PRICE), vipXeon: true });
+        });
+        msgEl.textContent = '🎉 Поздравляем! VIP Xeon активирован!';
+        msgEl.className = 'text-xs text-center mb-3 text-emerald-400';
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center mb-3 text-red-400';
+      }
+    };
+
+    window.openGiftModal = () => {
+      if (!activeChat || activeChat.type !== 'dm') return;
+      document.getElementById('gift-peer-name').textContent = `@${activeChat.data.username}`;
+      document.getElementById('gift-error').classList.add('hidden');
+      renderGiftsGrid();
+      document.getElementById('gift-modal').classList.remove('hidden');
+    };
+
+    window.switchGiftTab = (tab) => {
+      const isGifts = tab === 'gifts';
+      document.getElementById('gift-tab-gifts').classList.toggle('hidden', !isGifts);
+      document.getElementById('gift-tab-xeon').classList.toggle('hidden', isGifts);
+      document.getElementById('gtab-gifts').className = isGifts
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-[#2b5278] text-white transition'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition';
+      document.getElementById('gtab-xeon').className = !isGifts
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950 transition'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition';
+    };
+
+    function renderGiftsGrid() {
+      const grid = document.getElementById('gift-tab-gifts');
+      grid.innerHTML = '';
+      GIFTS_CATALOG.forEach((g) => {
+        const btn = document.createElement('button');
+        btn.className = 'p-3 rounded-xl bg-[#242f3d] hover:bg-[#2b5278] transition flex flex-col items-center gap-1';
+        btn.innerHTML = `
+          <span class="text-2xl">${g.emoji}</span>
+          <span class="text-[11px] font-medium">${g.name}</span>
+          <span class="text-[11px] font-bold text-amber-400">${g.price} ⚡</span>
+        `;
+        btn.onclick = () => sendItemGift(g);
+        grid.appendChild(btn);
+      });
+    }
+
+    async function sendItemGift(gift) {
+      const errEl = document.getElementById('gift-error');
+      errEl.classList.add('hidden');
+      try {
+        await runTransaction(db, async (tx) => {
+          const myRef = doc(db, 'users', currentUser.uid);
+          const peerRef = doc(db, 'users', activeChat.id);
+          const myData = (await tx.get(myRef)).data();
+          if ((myData.xeon ?? 0) < gift.price) throw new Error('Недостаточно Xeon');
+          tx.update(myRef, { xeon: increment(-gift.price) });
+          tx.update(peerRef, {
+            gifts: arrayUnion({
+              id: gift.id, emoji: gift.emoji, name: gift.name,
+              from: myProfile?.username || 'user', ts: Date.now()
+            })
+          });
+        });
+
+        await addDoc(collection(db, 'chats', getChatId(currentUser.uid, activeChat.id), 'messages'), {
+          type: 'item_gift', emoji: gift.emoji, itemName: gift.name, price: gift.price,
+          senderId: currentUser.uid, senderUsername: myProfile?.username || 'user', createdAt: serverTimestamp()
+        });
+        closeModal('gift-modal');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    window.setGiftAmount = (n) => { document.getElementById('gift-amount').value = n; };
+    window.sendXeonGift = async () => {
+      const amount = parseInt(document.getElementById('gift-amount').value, 10);
+      const errEl = document.getElementById('gift-error');
+      errEl.classList.add('hidden');
+      if (!amount || amount <= 0) {
+        errEl.textContent = 'Введите корректное число';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await runTransaction(db, async (tx) => {
+          const myRef = doc(db, 'users', currentUser.uid);
+          const peerRef = doc(db, 'users', activeChat.id);
+          if (((await tx.get(myRef)).data().xeon ?? 0) < amount) throw new Error('Недостаточно Xeon на балансе');
+          tx.update(myRef, { xeon: increment(-amount) });
+          tx.update(peerRef, { xeon: increment(amount) });
+        });
+        await addDoc(collection(db, 'chats', getChatId(currentUser.uid, activeChat.id), 'messages'), {
+          type: 'xeon_gift', amount,
+          senderId: currentUser.uid, senderUsername: myProfile?.username || 'user', createdAt: serverTimestamp()
+        });
+        closeModal('gift-modal');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.openNftModal = () => {
+      document.getElementById('nft-msg').classList.add('hidden');
+      renderNftShop();
+      renderMyCollection();
+      document.getElementById('nft-modal').classList.remove('hidden');
+    };
+
+    window.switchNftTab = (tab) => {
+      const isShop = tab === 'shop';
+      document.getElementById('nft-shop-grid').classList.toggle('hidden', !isShop);
+      document.getElementById('nft-my-grid').classList.toggle('hidden', isShop);
+      document.getElementById('ntab-shop').className = isShop
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-[#2b5278] text-white transition'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition';
+      document.getElementById('ntab-my').className = !isShop
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-[#2b5278] text-white transition'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7f91a4] hover:text-white transition';
+      if (!isShop) renderMyCollection();
+    };
+
+    function renderNftShop() {
+      const grid = document.getElementById('nft-shop-grid');
+      grid.innerHTML = '';
+      NFT_CATALOG.forEach((n) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-[#242f3d] flex flex-col items-center text-center gap-1.5';
+        card.innerHTML = `
+          <div class="text-4xl mb-1">${n.emoji}</div>
+          <div class="text-sm font-bold">${n.name}</div>
+          <div class="text-[10px] px-2 py-0.5 rounded-full bg-[#0e1621] text-[#7f91a4]">${n.rarity} • ${n.supply} шт.</div>
+          <button class="mt-2 w-full py-1.5 rounded-lg bg-[#5288c1] hover:bg-[#5e97d3] text-xs font-bold transition">
+            Купить за ${n.price} ⚡
+          </button>
+        `;
+        card.querySelector('button').onclick = () => buyNft(n);
+        grid.appendChild(card);
+      });
+    }
+
+    async function buyNft(nft) {
+      const msgEl = document.getElementById('nft-msg');
+      msgEl.classList.add('hidden');
+      try {
+        let serialNum = 1;
+        await runTransaction(db, async (tx) => {
+          const userRef = doc(db, 'users', currentUser.uid);
+          const statRef = doc(db, 'nft_stats', nft.id);
+          const userData = (await tx.get(userRef)).data();
+          const statSnap = await tx.get(statRef);
+          const minted = statSnap.exists() ? (statSnap.data().minted || 0) : 0;
+          if (minted >= nft.supply) throw new Error('Этот NFT полностью распродан');
+          if ((userData.xeon ?? 0) < nft.price) throw new Error('Недостаточно Xeon');
+          serialNum = minted + 1;
+          tx.set(statRef, { minted: serialNum }, { merge: true });
+          tx.update(userRef, {
+            xeon: increment(-nft.price),
+            nfts: arrayUnion({
+              id: `${nft.id}_${serialNum}`, name: nft.name, emoji: nft.emoji,
+              rarity: nft.rarity, serial: serialNum, supply: nft.supply, boughtAt: Date.now()
+            })
+          });
+        });
+        msgEl.textContent = `🎉 Вы купили ${nft.name} #${serialNum}/${nft.supply}!`;
+        msgEl.className = 'text-xs text-center mt-3 text-emerald-400';
+        renderMyCollection();
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center mt-3 text-red-400';
+      }
+    }
+
+    function renderMyCollection() {
+      const box = document.getElementById('nft-my-grid');
+      const nfts = myProfile?.nfts || [];
+      const gifts = myProfile?.gifts || [];
+      box.innerHTML = `
+        <div>
+          <div class="text-xs font-semibold text-[#5288c1] mb-2">Мои NFT (${nfts.length})</div>
+          ${nfts.length ? `<div class="grid grid-cols-2 gap-2">${nfts.map(n => `
+            <div class="p-3 rounded-xl bg-[#242f3d] text-center">
+              <div class="text-3xl">${n.emoji}</div>
+              <div class="text-xs font-bold mt-1">${n.name}</div>
+              <div class="text-[10px] text-[#7f91a4]">#${n.serial}/${n.supply} • ${n.rarity}</div>
+            </div>
+          `).join('')}</div>` : '<div class="text-xs text-[#7f91a4]">Пока нет NFT</div>'}
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-amber-400 mb-2">Полученные подарки (${gifts.length})</div>
+          ${gifts.length ? `<div class="grid grid-cols-3 gap-2">${gifts.map(g => `
+            <div class="p-2.5 rounded-xl bg-[#242f3d] text-center">
+              <div class="text-2xl">${g.emoji}</div>
+              <div class="text-[10px] font-medium truncate">${g.name}</div>
+              <div class="text-[9px] text-[#7f91a4] truncate">от @${g.from}</div>
+            </div>
+          `).join('')}</div>` : '<div class="text-xs text-[#7f91a4]">Пока нет подарков</div>'}
+        </div>
+      `;
+    }
+
+    window.openAdminModal = () => {
+      if ((myProfile?.username || '').toLowerCase() !== ADMIN_USERNAME) return;
+      const sel = document.getElementById('admin-user-select');
+      sel.innerHTML = allUsersWithMe.map(u => `
+        <option value="${u.uid}">@${u.username} — ${u.name} (${u.xeon ?? 0} ⚡${u.vipXeon ? ', VIP' : ''})</option>
+      `).join('');
+      document.getElementById('admin-msg').classList.add('hidden');
+      document.getElementById('admin-modal').classList.remove('hidden');
+    };
+
+    window.adminGiveXeon = async (sign) => {
+      const msgEl = document.getElementById('admin-msg');
+      const targetUid = document.getElementById('admin-user-select').value;
+      const amount = Math.abs(parseInt(document.getElementById('admin-xeon-amount').value, 10) || 0);
+      if (!targetUid || !amount) return;
+      try {
+        await updateDoc(doc(db, 'users', targetUid), { xeon: increment(sign * amount) });
+        msgEl.textContent = sign > 0 ? `✅ Выдано +${amount} Xeon` : `✅ Списано -${amount} Xeon`;
+        msgEl.className = 'text-xs text-center text-emerald-400';
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center text-red-400';
+      }
+    };
+
+    window.adminSetVip = async (status) => {
+      const msgEl = document.getElementById('admin-msg');
+      const targetUid = document.getElementById('admin-user-select').value;
+      if (!targetUid) return;
+      try {
+        await updateDoc(doc(db, 'users', targetUid), { vipXeon: status });
+        msgEl.textContent = status ? '👑 Подписка VIP Xeon выдана' : 'VIP Xeon отозвана';
+        msgEl.className = 'text-xs text-center text-emerald-400';
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'text-xs text-center text-red-400';
+      }
+    };
+  </script>
+</body>
+</html>
